@@ -2,29 +2,32 @@
   "use strict";
 
   const LANGS = [
-    ["en", "Inglês"],
-    ["es", "Espanhol"],
-    ["ja", "Japonês"],
-    ["fr", "Francês"],
-    ["de", "Alemão"],
-    ["ru", "Russo"],
+    ["en", "English"],
+    ["es", "Spanish"],
+    ["pt-BR", "Portuguese"],
+    ["ja", "Japanese"],
+    ["fr", "French"],
+    ["de", "German"],
+    ["ru", "Russian"],
   ];
   const TONES = [
-    ["caridade", "Caridade"],
-    ["leve", "Leve"],
+    ["kind", "Kind"],
+    ["mild", "Mild"],
     ["normal", "Normal"],
-    ["amigao", "Amigão"],
-    ["agressiva", "Agressiva"],
+    ["buddy", "Buddy"],
+    ["aggressive", "Aggressive"],
   ];
-  // As prévias de resposta também usam id "message-content-*", por isso o filtro em scan().
+  // Reply previews also use "message-content-*" ids, hence the filter in scan().
   const CONTENT_SELECTOR = 'li[id^="chat-messages-"] div[id^="message-content-"]';
   const EDITOR_SELECTOR = 'div[role="textbox"][data-slate-editor="true"]';
 
-  // Botão de enviar do Discord (o rótulo exato evita pegar o de enviar presente).
+  // Discord's send button (exact label, so the gift button is not matched).
   const SEND_SELECTOR = 'button[aria-label="Send Message"], button[aria-label="Enviar mensagem"]';
 
-  const prefs = { lang: "en", tone: "normal", auto: true };
-  // Traduções abertas, para sobreviver à lista virtualizada do Discord.
+  // Incoming messages default to the browser's language.
+  const browserLang = LANGS.find(([code]) => code.startsWith(navigator.language.slice(0, 2)))?.[0] || "en";
+  const prefs = { lang: "en", readLang: browserLang, tone: "normal", auto: true };
+  // Open translations, to survive Discord's virtualized list.
   const opened = new Map();
 
   function el(tag, className, text) {
@@ -36,7 +39,7 @@
 
   function button(className, label, onClick) {
     const node = el("button", className, label);
-    node.type = "button"; // dentro do <form> do Discord não pode submeter
+    node.type = "button"; // must not submit Discord's <form>
     node.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -49,11 +52,11 @@
     try {
       return await chrome.runtime.sendMessage({ type: "translate", payload });
     } catch {
-      return { error: "A extensão foi recarregada. Atualize a página (F5)." };
+      return { error: "The extension was reloaded. Refresh the page (F5)." };
     }
   }
 
-  // ---------- Mensagens dos outros ----------
+  // ---------- Other people's messages ----------
 
   function readMessage(node) {
     let text = "";
@@ -61,7 +64,7 @@
       if (child.nodeType === Node.TEXT_NODE) {
         text += child.textContent;
       } else if (child.nodeType === Node.ELEMENT_NODE) {
-        // Ignora o marcador "(editado)" e textos só para leitor de tela.
+        // Skip the "(edited)" marker and screen-reader-only text.
         if (child.matches('time, [class*="timestamp"], [class*="hiddenVisually"]')) continue;
         if (child.tagName === "IMG") text += child.alt;
         else if (child.tagName === "BR") text += "\n";
@@ -76,18 +79,18 @@
     wrapper.replaceChildren();
 
     if (!state) {
-      wrapper.append(button("dt-translate-link", "Traduzir", () => translateIncoming(wrapper, id)));
+      wrapper.append(button("dt-translate-link", "Translate", () => translateIncoming(wrapper, id)));
       return;
     }
     const box = el("div", "dt-result" + (state.error ? " dt-error" : ""));
-    if (state.emotion) box.append(el("div", "dt-emotion", `Sentimento provável: ${state.emotion}`));
-    box.append(el("span", "dt-result-text", state.loading ? "Traduzindo..." : state.error || state.translation));
+    if (state.emotion) box.append(el("div", "dt-emotion", `Likely mood: ${state.emotion}`));
+    box.append(el("span", "dt-result-text", state.loading ? "Translating..." : state.error || state.translation));
     if (!state.loading) {
       if (state.error) {
-        box.append(button("dt-small", "Tentar de novo", () => translateIncoming(wrapper, id)));
+        box.append(button("dt-small", "Try again", () => translateIncoming(wrapper, id)));
       }
       box.append(
-        button("dt-small", "Ocultar", () => {
+        button("dt-small", "Hide", () => {
           opened.delete(id);
           renderIncoming(wrapper, id);
         })
@@ -102,10 +105,10 @@
     opened.set(id, state);
     renderIncoming(wrapper, id);
 
-    const result = await requestTranslation({ text, direction: "in", targetLang: "pt-BR" });
-    if (opened.get(id) !== state) return; // fechado ou editado nesse meio tempo
+    const result = await requestTranslation({ text, direction: "in", targetLang: prefs.readLang });
+    if (opened.get(id) !== state) return; // closed or edited in the meantime
     opened.set(id, { source: text, ...result });
-    // O Discord pode ter recriado a mensagem enquanto a tradução rodava.
+    // Discord may have recreated the message while translating.
     const current = document.querySelector(`.dt-message[data-for="${CSS.escape(id)}"]`);
     if (current) renderIncoming(current, id);
   }
@@ -131,7 +134,7 @@
     renderIncoming(wrapper, id);
   }
 
-  // ---------- Minha mensagem ----------
+  // ---------- My message ----------
 
   function readEditor(editor) {
     const blocks = [...editor.children].filter((child) => child.dataset.slateNode === "element");
@@ -145,7 +148,7 @@
 
   const nextFrame = () => new Promise((resolve) => setTimeout(resolve, 150));
 
-  // O editor (Slate) não aceita alteração direta do DOM: selecionamos tudo e simulamos um "colar".
+  // The Slate editor rejects direct DOM edits: select all and simulate a paste.
   async function replaceEditorText(editor, text) {
     editor.focus();
     const range = document.createRange();
@@ -153,7 +156,7 @@
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    await nextFrame(); // o Slate sincroniza a seleção com atraso
+    await nextFrame(); // Slate syncs the selection with a delay
 
     const data = new DataTransfer();
     data.setData("text/plain", text);
@@ -170,13 +173,13 @@
     editor.dispatchEvent(new KeyboardEvent("keydown", options));
   }
 
-  // Intercepta o envio feito por você (eventos sintéticos, como o nosso Enter, passam direto).
+  // Intercept your own sends (synthetic events, like our Enter, pass through).
   function interceptSend(event, form) {
     const root = form?.querySelector(":scope > .dt-composer");
     const editor = form?.querySelector(EDITOR_SELECTOR);
     if (!event.isTrusted || !prefs.auto || !root || !editor) return;
     const text = readEditor(editor);
-    // Comandos "/" e textos que já são a tradução seguem sem mexer.
+    // "/" commands and already translated text go out untouched.
     if (!text || text.startsWith("/") || text === root.dtApproved) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -191,7 +194,7 @@
       const editor = event.target.closest?.(EDITOR_SELECTOR);
       if (!editor || editor.closest('li[id^="chat-messages-"]')) return;
       const form = editor.closest("form");
-      // Com o autocompletar aberto, o Enter só escolhe a sugestão.
+      // With autocomplete open, Enter only picks the suggestion.
       if (editor.getAttribute("aria-expanded") === "true") return;
       if (form?.querySelector('[role="listbox"], [class*="autocomplete"] [role="option"]')) return;
       interceptSend(event, form);
@@ -215,12 +218,12 @@
     let requestSeq = 0;
     let channel = location.pathname;
     let lastSource = "";
-    let busy = false; // envio automático em andamento
+    let busy = false; // auto-send in progress
 
     const getEditor = () => form.querySelector(EDITOR_SELECTOR);
 
     function closePreview() {
-      requestSeq += 1; // descarta respostas que ainda estão a caminho
+      requestSeq += 1; // discard replies still on the way
       busy = false;
       preview.hidden = true;
       preview.replaceChildren();
@@ -235,27 +238,27 @@
 
       if (translation) {
         actions.append(
-          button("dt-btn dt-primary", "Substituir no chat", async () => {
+          button("dt-btn dt-primary", "Replace in chat", async () => {
             const editor = getEditor();
             if (!editor) return;
             if (await replaceEditorText(editor, translation)) {
-              root.dtApproved = readEditor(editor); // o próximo Enter envia sem traduzir de novo
+              root.dtApproved = readEditor(editor); // next Enter sends without translating again
               closePreview();
               return;
             }
             try {
               await navigator.clipboard.writeText(translation);
-              status.textContent = "Não consegui substituir. Copiei: selecione o texto e use Ctrl+V.";
+              status.textContent = "Could not replace it. Copied: select the text and press Ctrl+V.";
             } catch {
-              status.textContent = "Não consegui substituir. Copie o texto acima manualmente.";
+              status.textContent = "Could not replace it. Copy the text above manually.";
             }
           })
         );
       }
       if (lastSource) {
-        actions.append(button("dt-btn", "Regerar", () => translateDraft(lastSource, true)));
+        actions.append(button("dt-btn", "Regenerate", () => translateDraft(lastSource, true)));
       }
-      actions.append(button("dt-btn", "Fechar", closePreview), status);
+      actions.append(button("dt-btn", "Close", closePreview), status);
       preview.replaceChildren(body, actions);
     }
 
@@ -265,7 +268,7 @@
       lastSource = text;
       translateButton.disabled = true;
       preview.hidden = false;
-      preview.replaceChildren(el("div", "dt-preview-text", "Traduzindo..."));
+      preview.replaceChildren(el("div", "dt-preview-text", "Translating..."));
 
       const result = await requestTranslation({
         text,
@@ -281,7 +284,7 @@
     }
 
     async function autoSend(text) {
-      if (busy) return; // Enter repetido enquanto traduz
+      if (busy) return; // repeated Enter while translating
       const seq = ++requestSeq;
       const startChannel = location.pathname;
       const cancelled = () => seq !== requestSeq || location.pathname !== startChannel;
@@ -290,19 +293,19 @@
       translateButton.disabled = false;
       preview.hidden = false;
       const cancel = el("div", "dt-actions");
-      cancel.append(button("dt-btn", "Cancelar envio", closePreview));
-      preview.replaceChildren(el("div", "dt-preview-text", "Traduzindo e enviando..."), cancel);
+      cancel.append(button("dt-btn", "Cancel send", closePreview));
+      preview.replaceChildren(el("div", "dt-preview-text", "Translating and sending..."), cancel);
 
       const result = await requestTranslation({ text, direction: "out", targetLang: prefs.lang, tone: prefs.tone });
       if (cancelled()) return;
       busy = false;
       const editor = getEditor();
 
-      // Em qualquer falha nada é enviado: o texto fica na caixa e você decide.
+      // On any failure nothing is sent: the text stays in the box and you decide.
       if (!result.translation) {
         showPreview(result.error, { isError: true });
         preview.querySelector(".dt-actions").prepend(
-          button("dt-btn", "Enviar sem traduzir", () => {
+          button("dt-btn", "Send untranslated", () => {
             const current = getEditor();
             closePreview();
             if (current) pressEnter(current);
@@ -314,31 +317,40 @@
         showPreview(result.translation, { translation: result.translation });
         preview.querySelector(".dt-status").textContent = reason;
       };
-      if (!editor || readEditor(editor) !== text) return hold("Você mudou o texto, então não enviei.");
+      if (!editor || readEditor(editor) !== text) return hold("You changed the text, so I did not send it.");
 
       busy = true;
       const replaced = await replaceEditorText(editor, result.translation);
       if (cancelled()) return;
       busy = false;
-      if (!replaced) return hold("Não consegui substituir o texto, então não enviei.");
+      if (!replaced) return hold("Could not replace the text, so I did not send it.");
 
       const translated = readEditor(editor);
       root.dtApproved = translated;
       pressEnter(editor);
       await nextFrame();
       if (cancelled()) return;
-      if (readEditor(editor) === translated) return hold("Tradução na caixa. Aperte Enter para enviar.");
+      if (readEditor(editor) === translated) return hold("Translation is in the box. Press Enter to send.");
       root.dtApproved = null;
       closePreview();
     }
     root.dtAutoSend = autoSend;
 
     const select = el("select", "dt-select");
-    select.title = "Idioma de destino";
+    select.title = "Language to send in";
     for (const [value, label] of LANGS) select.add(new Option(label, value));
     select.addEventListener("change", () => {
       prefs.lang = select.value;
       chrome.storage.local.set({ lang: prefs.lang });
+      syncControls();
+    });
+
+    const readSelect = el("select", "dt-select");
+    readSelect.title = "Language for incoming messages";
+    for (const [value, label] of LANGS) readSelect.add(new Option(`Read in: ${label}`, value));
+    readSelect.addEventListener("change", () => {
+      prefs.readLang = readSelect.value;
+      chrome.storage.local.set({ readLang: prefs.readLang });
       syncControls();
     });
 
@@ -352,14 +364,14 @@
       return node;
     });
 
-    const translateButton = button("dt-btn dt-primary dt-go", "Traduzir", () => {
+    const translateButton = button("dt-btn dt-primary dt-go", "Translate", () => {
       const editor = getEditor();
       const text = editor ? readEditor(editor) : "";
       if (text) {
         translateDraft(text, false);
       } else {
         lastSource = "";
-        showPreview("Digite a mensagem na caixa de texto primeiro.", { isError: true });
+        showPreview("Type your message in the text box first.", { isError: true });
       }
     });
 
@@ -369,21 +381,22 @@
       if (!prefs.auto) closePreview();
       syncControls();
     });
-    autoButton.title = "Com isto ligado, o Enter traduz e envia a mensagem";
+    autoButton.title = "When on, Enter translates and sends the message";
 
-    bar.append(select, ...toneButtons, autoButton, translateButton);
+    bar.append(select, ...toneButtons, autoButton, translateButton, readSelect);
     root.append(preview, bar);
 
     root.dtSync = () => {
       select.value = prefs.lang;
-      const label = prefs.auto ? "Traduzir ao enviar: ligado" : "Traduzir ao enviar: desligado";
-      // Só escreve se mudou, para não acordar o MutationObserver sem parar.
+      readSelect.value = prefs.readLang;
+      const label = prefs.auto ? "Translate on send: on" : "Translate on send: off";
+      // Write only on change, so the MutationObserver is not woken forever.
       if (autoButton.textContent !== label) autoButton.textContent = label;
       autoButton.classList.toggle("dt-active", prefs.auto);
       for (const node of toneButtons) {
         node.classList.toggle("dt-active", node.dataset.tone === prefs.tone);
       }
-      // Ao trocar de canal, a prévia do canal anterior não pode ser colada no novo.
+      // On channel switch, the old preview must not be pasted into the new one.
       if (channel !== location.pathname) {
         channel = location.pathname;
         closePreview();
@@ -396,7 +409,7 @@
     document.querySelectorAll(".dt-composer").forEach((node) => node.dtSync?.());
   }
 
-  // ---------- Observação da SPA ----------
+  // ---------- SPA observation ----------
 
   function scan() {
     for (const content of document.querySelectorAll(CONTENT_SELECTOR)) {
@@ -405,7 +418,7 @@
     }
     for (const editor of document.querySelectorAll(EDITOR_SELECTOR)) {
       const form = editor.closest("form");
-      // Sem <form> (ou dentro de uma mensagem) é a caixa de edição, busca etc.
+      // No <form> (or inside a message) means edit box, search, etc.
       if (!form || editor.closest('li[id^="chat-messages-"]')) continue;
       if (!form.querySelector(":scope > .dt-composer")) form.prepend(buildComposer(form));
     }
@@ -424,6 +437,7 @@
 
   chrome.storage.local.get(prefs).then((stored) => {
     Object.assign(prefs, stored);
+    if (!TONES.some(([value]) => value === prefs.tone)) prefs.tone = "normal"; // tone ids from older versions
     new MutationObserver(scheduleScan).observe(document.body, {
       childList: true,
       subtree: true,

@@ -1,6 +1,6 @@
-// O navegador abre o tradutor local (pasta native/) sob demanda via Native Messaging.
+// The browser starts the local translator (native/ folder) on demand via Native Messaging.
 const HOST_NAME = "com.aitranslator.discord";
-const IDLE_MS = 10 * 60 * 1000; // sem uso por esse tempo, o programa é encerrado
+const IDLE_MS = 10 * 60 * 1000; // the program is closed after this much idle time
 const REQUEST_MS = 35 * 1000;
 
 let port = null;
@@ -21,7 +21,7 @@ function scheduleIdle() {
   clearTimeout(idleTimer);
   if (!port || pending.size) return;
   idleTimer = setTimeout(() => {
-    port.disconnect(); // o programa recebe fim de arquivo e sai
+    port.disconnect(); // the program gets end of file and exits
     port = null;
   }, IDLE_MS);
 }
@@ -32,8 +32,8 @@ function connect() {
   opened.onDisconnect.addListener(() => {
     const reason = chrome.runtime.lastError?.message || "";
     const error = reason.includes("not found")
-      ? "Programa tradutor não instalado. Clique no ícone da extensão."
-      : `O tradutor local fechou. ${reason}`.trim();
+      ? "Translator program not installed. Click the extension icon."
+      : `The local translator closed. ${reason}`.trim();
     if (port === opened) port = null;
     for (const id of [...pending.keys()]) finish(id, { error });
   });
@@ -44,7 +44,7 @@ function ask(message) {
   return new Promise((resolve) => {
     const id = ++nextId;
     clearTimeout(idleTimer);
-    const timer = setTimeout(() => finish(id, { error: "O tradutor demorou demais." }), REQUEST_MS);
+    const timer = setTimeout(() => finish(id, { error: "The translator took too long." }), REQUEST_MS);
     pending.set(id, { resolve, timer });
     port ??= connect();
     port.postMessage({ id, ...message });
@@ -55,10 +55,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const { type, payload } = message ?? {};
   if (!["translate", "status", "uninstall"].includes(type)) return false;
   ask({ type, payload }).then(sendResponse);
-  return true; // resposta assíncrona
+  return true; // async response
 });
 
-// Janela de instalação: abre ao instalar e ao clicar no ícone da extensão.
+// Setup window: opens on install and when the extension icon is clicked.
 async function openWelcome() {
   const url = chrome.runtime.getURL("welcome.html");
   const [open] = await chrome.runtime.getContexts({ contextTypes: ["TAB"], documentUrls: [url] });

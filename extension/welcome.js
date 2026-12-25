@@ -11,13 +11,13 @@ const TEXT = {
     runWin: "Abra o arquivo baixado. O instalador não tem assinatura digital: se o Windows avisar, clique em “Mais informações” e “Executar assim mesmo”.",
     runUnix: "Abra o terminal na pasta de downloads e rode:",
     s3: "Confira se deu certo", check: "Verificar instalação", checking: "Verificando...",
-    ok: "Tudo certo! Pode usar.", noHost: "O programa tradutor ainda não foi instalado (passo 2).", noClaude: "Programa instalado, mas o Claude Code não foi encontrado (passo 1).", noLogin: "Claude Code encontrado, mas sem login (passo 1).",
-    s4: "Abra o Discord", s4text: "Recarregue o discord.com (F5). Atenção: “Traduzir ao enviar” vem ligado e envia a mensagem já traduzida, sem revisão. Você pode desligar na barra acima da caixa de texto.",
+    ok: "Tudo certo! Pode usar.", noHost: "O programa tradutor ainda não foi instalado (passo 2).", noClaude: "Programa instalado, mas o Claude Code não foi encontrado (passo 1).", outdated: "O programa instalado é de uma versão antiga: rode o instalador de novo (passo 2).", noLogin: "Claude Code encontrado, mas sem login (passo 1).",
+    s4: "Abra o Discord", s4text: "Recarregue o discord.com (F5). Atenção: “Translate on send” vem ligado e envia a mensagem já traduzida, sem revisão. Você pode desligar na barra acima da caixa de texto. As mensagens recebidas usam o idioma do navegador; troque em “Read in”, na mesma barra.",
     important: "IMPORTANTE SABER",
     facts: [
       "Como funciona: o texto vai para um pequeno programa no seu computador, que chama o seu próprio Claude Code e devolve a tradução.",
       "Usa o modelo Claude Haiku 5.5 com effort low, sem ferramentas e sem contexto extra, para gastar o mínimo possível da sua cota.",
-      "Só consulta o Claude quando você pede uma tradução ou envia uma mensagem com “Traduzir ao enviar” ligado. Traduções repetidas saem da memória. Se a resposta vier inválida, há uma nova tentativa.",
+      "Só consulta o Claude quando você pede uma tradução ou envia uma mensagem com “Translate on send” ligado. Traduções repetidas saem da memória. Se a resposta vier inválida, há uma nova tentativa.",
       "No computador, o instalador apenas copia o programa para a sua pasta de usuário e o registra no navegador. Não pede administrador e não inicia junto com o sistema.",
       "O programa só roda durante o uso e fecha após 10 minutos parado. A extensão só atua no site do Discord.",
       "Não é um vírus: não lê suas senhas nem seu login, não minera, não mostra anúncios e não envia nada ao autor. O código-fonte é aberto para conferência.",
@@ -39,8 +39,8 @@ const TEXT = {
     runWin: "Open the downloaded file. It is not digitally signed: if Windows warns you, click “More info” and “Run anyway”.",
     runUnix: "Open a terminal in your downloads folder and run:",
     s3: "Check the installation", check: "Check installation", checking: "Checking...",
-    ok: "All set!", noHost: "The translator program is not installed yet (step 2).", noClaude: "Program installed, but Claude Code was not found (step 1).", noLogin: "Claude Code found, but not signed in (step 1).",
-    s4: "Open Discord", s4text: "Reload discord.com (F5). Note: “Translate on send” is on by default and sends the translated message without review. You can turn it off in the bar above the text box. The extension's buttons are in Portuguese and incoming messages are translated into Brazilian Portuguese.",
+    ok: "All set!", noHost: "The translator program is not installed yet (step 2).", noClaude: "Program installed, but Claude Code was not found (step 1).", outdated: "The installed program is outdated: run the installer again (step 2).", noLogin: "Claude Code found, but not signed in (step 1).",
+    s4: "Open Discord", s4text: "Reload discord.com (F5). Note: “Translate on send” is on by default and sends the translated message without review. You can turn it off in the bar above the text box. Incoming messages use your browser's language; change it with “Read in” in the same bar.",
     important: "IMPORTANT TO KNOW",
     facts: [
       "How it works: the text goes to a small program on your computer, which calls your own Claude Code and returns the translation.",
@@ -67,13 +67,13 @@ const TEXT = {
     runWin: "Abre el archivo descargado. No tiene firma digital: si Windows avisa, pulsa “Más información” y “Ejecutar de todas formas”.",
     runUnix: "Abre la terminal en tu carpeta de descargas y ejecuta:",
     s3: "Comprueba la instalación", check: "Comprobar instalación", checking: "Comprobando...",
-    ok: "¡Todo listo!", noHost: "El programa traductor aún no está instalado (paso 2).", noClaude: "Programa instalado, pero no se encontró Claude Code (paso 1).", noLogin: "Claude Code encontrado, pero sin sesión (paso 1).",
-    s4: "Abre Discord", s4text: "Recarga discord.com (F5). Atención: “Traducir al enviar” viene activado y envía el mensaje traducido sin revisión. Puedes desactivarlo en la barra sobre el cuadro de texto. Los botones de la extensión están en portugués y los mensajes recibidos se traducen al portugués de Brasil.",
+    ok: "¡Todo listo!", noHost: "El programa traductor aún no está instalado (paso 2).", noClaude: "Programa instalado, pero no se encontró Claude Code (paso 1).", outdated: "El programa instalado es antiguo: ejecuta el instalador otra vez (paso 2).", noLogin: "Claude Code encontrado, pero sin sesión (paso 1).",
+    s4: "Abre Discord", s4text: "Recarga discord.com (F5). Atención: “Translate on send” viene activado y envía el mensaje traducido sin revisión. Puedes desactivarlo en la barra sobre el cuadro de texto. Los mensajes recibidos usan el idioma del navegador; cámbialo con “Read in” en la misma barra.",
     important: "IMPORTANTE SABER",
     facts: [
       "Cómo funciona: el texto va a un pequeño programa en tu computadora, que llama a tu propio Claude Code y devuelve la traducción.",
       "Usa Claude Haiku 5.5 con effort low, sin herramientas ni contexto extra, para gastar lo menos posible de tu cuota.",
-      "Solo consulta a Claude cuando pides una traducción o envías un mensaje con “Traducir al enviar” activado. Las traducciones repetidas salen de la memoria. Una respuesta inválida se reintenta una vez.",
+      "Solo consulta a Claude cuando pides una traducción o envías un mensaje con “Translate on send” activado. Las traducciones repetidas salen de la memoria. Una respuesta inválida se reintenta una vez.",
       "En tu computadora, el instalador solo copia el programa a tu carpeta de usuario y lo registra en el navegador. No pide administrador ni arranca con el sistema.",
       "El programa solo funciona durante el uso y se cierra tras 10 minutos sin actividad. La extensión solo actúa en el sitio de Discord.",
       "No es un virus: no lee tus contraseñas ni tu sesión, no mina, no muestra anuncios y no envía nada al autor. El código fuente está disponible.",
@@ -105,20 +105,20 @@ function show(screen) {
 }
 
 function setInstaller(os, arch) {
-  const file = (name) => `installers/tradutor-${name}`;
+  const file = (name) => `installers/translator-${name}`;
   let name = "windows.exe";
   if (os === "linux") name = arch.startsWith("arm") ? "linux-arm64" : "linux-x64";
   if (os === "mac") name = arch.startsWith("arm") ? "mac-arm64" : "mac-x64";
   $("download").href = file(name);
-  $("download").download = `tradutor-${name}`;
+  $("download").download = `translator-${name}`;
   $("run").textContent = os === "win" ? t.runWin : t.runUnix;
   if (os === "win") return;
-  const quarantine = os === "mac" ? ` && xattr -d com.apple.quarantine tradutor-${name} 2>/dev/null;` : " &&";
-  $("command").textContent = `chmod +x tradutor-${name}${quarantine} ./tradutor-${name}`;
+  const quarantine = os === "mac" ? ` && xattr -d com.apple.quarantine translator-${name} 2>/dev/null;` : " &&";
+  $("command").textContent = `chmod +x translator-${name}${quarantine} ./translator-${name}`;
   $("command").hidden = false;
   if (os === "mac") {
     const other = name === "mac-arm64" ? "mac-x64" : "mac-arm64";
-    Object.assign($("other"), { href: file(other), download: `tradutor-${other}`, textContent: t.other, hidden: false });
+    Object.assign($("other"), { href: file(other), download: `translator-${other}`, textContent: t.other, hidden: false });
     $("other").addEventListener("click", () => {
       $("command").textContent = $("command").textContent.replaceAll(name, other);
     }, { once: true });
@@ -144,6 +144,7 @@ $("check").addEventListener("click", async () => {
   const reply = await chrome.runtime.sendMessage({ type: "status" });
   let message = t.ok;
   if (!reply.version) message = t.noHost;
+  else if (reply.version !== chrome.runtime.getManifest().version) message = t.outdated;
   else if (!reply.claude) message = t.noClaude;
   else if (!reply.loggedIn) message = t.noLogin;
   $("status").textContent = message;

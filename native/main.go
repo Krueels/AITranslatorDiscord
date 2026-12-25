@@ -1,4 +1,4 @@
-// Tradutor local: é o instalador (dois cliques) e o host de Native Messaging no mesmo arquivo.
+// Local translator: installer (double click) and Native Messaging host in a single file.
 package main
 
 import (
@@ -18,11 +18,11 @@ import (
 
 const (
 	hostName = "com.aitranslator.discord"
-	version  = "2.0.0"
+	version  = "2.1.0"
 )
 
 func installDir() string {
-	base, err := os.UserConfigDir() // %AppData%, ~/Library/Application Support ou ~/.config
+	base, err := os.UserConfigDir() // %AppData%, ~/Library/Application Support or ~/.config
 	if err != nil {
 		base = "."
 	}
@@ -38,26 +38,26 @@ func main() {
 	err := install(remove)
 	switch {
 	case err != nil:
-		fmt.Println("\nFalhou / Failed:", err)
+		fmt.Println("\nFailed:", err)
 	case remove:
-		fmt.Println("\nRemovido. / Removed.")
+		fmt.Println("\nRemoved.")
 	default:
-		fmt.Println("\nPronto! Volte ao navegador. / Done! Go back to your browser.")
+		fmt.Println("\nDone! Go back to your browser.")
 		if _, err := findClaude(); err != nil {
-			fmt.Println("Falta / Missing: Claude Code (https://code.claude.com/docs/en/setup)")
+			fmt.Println("Missing: Claude Code (https://code.claude.com/docs/en/setup)")
 		}
 	}
 	if remove {
-		fmt.Print("Enter para fechar / Press Enter to close ")
+		fmt.Print("Press Enter to close ")
 	} else {
-		fmt.Print("Enter para fechar / to close   (R + Enter: desinstalar / uninstall) ")
+		fmt.Print("Press Enter to close   (R + Enter: uninstall) ")
 	}
 	answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	if !remove && strings.EqualFold(strings.TrimSpace(answer), "r") {
 		if err = install(true); err == nil {
-			fmt.Println("Removido. / Removed.")
+			fmt.Println("Removed.")
 		} else {
-			fmt.Println("Falhou / Failed:", err)
+			fmt.Println("Failed:", err)
 		}
 		time.Sleep(3 * time.Second)
 	}
@@ -92,12 +92,12 @@ func install(remove bool) error {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}
-		// Grava ao lado e renomeia: funciona mesmo com a versão antiga em execução (menos no Windows).
+		// Write next to it and rename: works while the old version is running (except on Windows).
 		if err := os.WriteFile(exe+".new", data, 0o755); err != nil {
 			return err
 		}
 		if err := os.Rename(exe+".new", exe); err != nil {
-			return fmt.Errorf("feche o navegador e tente de novo: %w", err)
+			return fmt.Errorf("close the browser and try again: %w", err)
 		}
 	}
 	if err := register(dir, manifest, remove); err != nil {
@@ -110,7 +110,7 @@ func install(remove bool) error {
 }
 
 func serve(in io.Reader, out io.Writer) {
-	os.Stdout = os.Stderr // o stdout do processo pertence ao protocolo
+	os.Stdout = os.Stderr // process stdout belongs to the protocol
 	var lock sync.Mutex
 	send := func(reply map[string]any) {
 		data, _ := json.Marshal(reply)
@@ -122,7 +122,7 @@ func serve(in io.Reader, out io.Writer) {
 	for {
 		var size uint32
 		if binary.Read(in, binary.NativeEndian, &size) != nil || size > 1<<20 {
-			return // o navegador fechou a conexão
+			return // the browser closed the connection
 		}
 		data := make([]byte, size)
 		if _, err := io.ReadFull(in, data); err != nil {
@@ -157,7 +157,7 @@ func serve(in io.Reader, out io.Writer) {
 	}
 }
 
-// Só consulta o login local; não gasta cota.
+// Only checks the local sign-in; uses no quota.
 func claudeStatus() (found, loggedIn bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()

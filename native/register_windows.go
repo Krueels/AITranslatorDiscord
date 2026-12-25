@@ -8,12 +8,12 @@ import (
 	"syscall"
 )
 
-// Evita que uma janela de console pisque a cada tradução.
+// Keeps a console window from flashing on every translation.
 func hideWindow(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
 }
 
-// O Windows não apaga um .exe em execução: se falhar, agenda a remoção para depois que ele fechar.
+// Windows cannot delete a running .exe: if that fails, schedule removal for after it exits.
 func removeDir(dir string) error {
 	if os.RemoveAll(dir) == nil {
 		return nil
@@ -25,7 +25,7 @@ func removeDir(dir string) error {
 	return cmd.Start()
 }
 
-// No Windows o registro do host é uma chave em HKEY_CURRENT_USER (não precisa de administrador).
+// On Windows the host is registered under HKEY_CURRENT_USER (no administrator needed).
 func register(dir string, manifest []byte, remove bool) error {
 	file := filepath.Join(dir, hostName+".json")
 	if !remove {
@@ -36,11 +36,11 @@ func register(dir string, manifest []byte, remove bool) error {
 	for _, vendor := range []string{`Google\Chrome`, `BraveSoftware\Brave-Browser`, `Microsoft\Edge`, `Chromium`} {
 		key := `HKCU\Software\` + vendor + `\NativeMessagingHosts\` + hostName
 		if remove {
-			exec.Command("reg", "delete", key, "/f").Run() // a chave pode não existir
+			exec.Command("reg", "delete", key, "/f").Run() // the key may not exist
 			continue
 		}
 		if out, err := exec.Command("reg", "add", key, "/ve", "/t", "REG_SZ", "/d", file, "/f").CombinedOutput(); err != nil {
-			return fmt.Errorf("registro do Windows: %s", out)
+			return fmt.Errorf("Windows registry: %s", out)
 		}
 		fmt.Println("OK:", key)
 	}

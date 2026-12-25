@@ -47,7 +47,7 @@ func register(_ string, manifest []byte, remove bool) error {
 		fmt.Println("OK:", target)
 	}
 	if !found {
-		return errors.New("nenhum navegador compatível encontrado (Brave, Chrome, Chromium, Edge)")
+		return errors.New("no supported browser found (Brave, Chrome, Chromium, Edge)")
 	}
 	return nil
 }

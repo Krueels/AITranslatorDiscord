@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Discord Chat Translator (Claude)",
-  "version": "2.0.0",
-  "description": "Traduz mensagens do Discord Web em estilo de chat usando o Claude Code CLI local.",
+  "version": "2.1.0",
+  "description": "Chat-style translation for Discord Web using your local Claude Code CLI.",
   "permissions": [
     "storage",
     "nativeMessaging"
@@ -40,6 +40,6 @@
       "48": "icons/48.png",
       "128": "icons/128.png"
     },
-    "default_title": "Instalação e ajuda / Setup and help"
+    "default_title": "Setup and help"
   }
 }

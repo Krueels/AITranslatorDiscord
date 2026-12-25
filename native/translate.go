@@ -46,16 +46,16 @@ var (
 
 	spaces  = regexp.MustCompile(`[ \t]+`)
 	tagText = regexp.MustCompile(`(?s)<t>(.*?)</t>`)
-	tagFeel = regexp.MustCompile(`(?s)<emocao>(.*?)</emocao>`)
+	tagFeel = regexp.MustCompile(`(?s)<emotion>(.*?)</emotion>`)
 	tagMsg  = regexp.MustCompile(`</?msg>`)
 	blocked = []string{"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "ANTHROPIC_MODEL",
 		"CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"}
-	// Flags que cortam contexto extra; cada uma é descartada se o CLI instalado não a reconhecer.
+	// Flags that cut extra context; each is dropped if the installed CLI does not know it.
 	optional = [][]string{{"--effort", "low"}, {"--safe-mode"}, {"--tools", ""}, {"--strict-mcp-config"},
 		{"--setting-sources", ""}, {"--disable-slash-commands"}, {"--no-session-persistence"}}
 )
 
-// O navegador nem sempre passa o PATH completo, então procuramos também nos locais usuais.
+// The browser does not always pass the full PATH, so also check the usual locations.
 func findClaude() (string, error) {
 	name := "claude"
 	if runtime.GOOS == "windows" {
@@ -71,7 +71,7 @@ func findClaude() (string, error) {
 			return path, nil
 		}
 	}
-	return "", errors.New("Claude Code não encontrado. Instale o Claude Code e faça login.")
+	return "", errors.New("Claude Code not found. Install it and sign in.")
 }
 
 func cleanEnv() []string {
@@ -93,7 +93,7 @@ func claudeCommand(ctx context.Context, args ...string) (*exec.Cmd, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Pasta vazia, para não carregar contexto de nenhum projeto.
+	// Empty folder, so no project context gets loaded.
 	cwd := filepath.Join(installDir(), "claude-cwd")
 	if err := os.MkdirAll(cwd, 0o755); err != nil {
 		return nil, err
@@ -111,7 +111,7 @@ func runClaude(message, system string) (string, error) {
 	case slots <- struct{}{}:
 		defer func() { <-slots }()
 	case <-ctx.Done():
-		return "", errors.New("Muitas traduções ao mesmo tempo, tente de novo.")
+		return "", errors.New("Too many translations at once, try again.")
 	}
 	for {
 		args := []string{"-p", "--system-prompt", system, "--model", model}
@@ -130,7 +130,7 @@ func runClaude(message, system string) (string, error) {
 		cmd.Stdin, cmd.Stdout, cmd.Stderr = strings.NewReader(message), &stdout, &stderr
 		err = cmd.Run()
 		if ctx.Err() != nil {
-			return "", errors.New("O Claude demorou demais para responder.")
+			return "", errors.New("Claude took too long to answer.")
 		}
 		if err == nil {
 			return stdout.String(), nil
@@ -149,12 +149,12 @@ func runClaude(message, system string) (string, error) {
 			if len(detail) > 300 {
 				detail = detail[len(detail)-300:]
 			}
-			return "", fmt.Errorf("Erro do Claude Code: %s", string(detail))
+			return "", fmt.Errorf("Claude Code error: %s", string(detail))
 		}
 	}
 }
 
-// Devolve false se a resposta não for uma tradução confiável (ex.: comentário do modelo).
+// Returns false when the answer is not a trustworthy translation (e.g. a model remark).
 func parseReply(raw, direction, source string) (result, bool) {
 	var out result
 	found := tagText.FindStringSubmatch(raw)
@@ -177,33 +177,33 @@ func translate(req request) (result, error) {
 	text := strings.TrimSpace(spaces.ReplaceAllString(req.Text, " "))
 	switch {
 	case text == "":
-		return none, errors.New("Mensagem vazia.")
+		return none, errors.New("Empty message.")
 	case utf8.RuneCountInString(text) > maxText:
-		return none, fmt.Errorf("Mensagem acima de %d caracteres.", maxText)
+		return none, fmt.Errorf("Message longer than %d characters.", maxText)
 	case req.Direction != "in" && req.Direction != "out":
-		return none, errors.New("Direção inválida.")
+		return none, errors.New("Invalid direction.")
 	}
 	lang, tone := req.TargetLang, req.Tone
 	if req.Direction == "in" {
-		lang, tone = "pt-BR", "normal"
+		tone = "normal"
 	}
 	if langs[lang] == "" || tones[tone] == "" {
-		return none, errors.New("Idioma ou tom não suportado.")
+		return none, errors.New("Unsupported language or tone.")
 	}
 
 	language := langs[lang]
-	system := basePrompt + fmt.Sprintf("Abreviações e gírias comuns em %s, quando couber: %s.\n", language, slang[lang])
+	system := basePrompt + fmt.Sprintf("Common abbreviations and slang in %s, when fitting: %s.\n", language, slang[lang])
 	var message string
 	if req.Direction == "in" {
-		system += taskIn + finalRuleIn
-		message = fmt.Sprintf("Indique a <emocao> e traduza para %s.", strings.ToUpper(language))
+		system += fmt.Sprintf("Target language: %s. ", language) + taskIn + finalRuleIn
+		message = fmt.Sprintf("Give the <emotion> and translate into %s.", strings.ToUpper(language))
 	} else {
-		system += fmt.Sprintf("Idioma de saída: %s. Tom: %s", strings.ToUpper(language), tones[tone])
+		system += fmt.Sprintf("Output language: %s. Tone: %s", strings.ToUpper(language), tones[tone])
 		if lang == "en" {
-			system += "\nExemplo do tom: " + examplesEN[tone]
+			system += "\nTone example: " + examplesEN[tone]
 		}
-		system += fmt.Sprintf("\nA resposta deve estar inteiramente em %s.", language) + finalRule
-		message = fmt.Sprintf("Traduza para %s, tom %s. Responda só em %s.", strings.ToUpper(language),
+		system += fmt.Sprintf("\nThe answer must be entirely in %s.", language) + finalRule
+		message = fmt.Sprintf("Translate into %s, tone %s. Answer only in %s.", strings.ToUpper(language),
 			strings.ToUpper(tone), strings.ToUpper(language))
 	}
 	message += "\n<msg>\n" + text + "\n</msg>"
@@ -237,5 +237,5 @@ func translate(req request) (result, error) {
 			return out, nil
 		}
 	}
-	return none, errors.New("O Claude não devolveu uma tradução válida, tente de novo.")
+	return none, errors.New("Claude did not return a valid translation, try again.")
 }

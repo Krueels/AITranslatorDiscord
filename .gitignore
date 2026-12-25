@@ -1,0 +1,5 @@
+server/.claude-cwd/
+__pycache__/
+.build/
+.e2e/
+*.log

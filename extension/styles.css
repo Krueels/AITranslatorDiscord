@@ -1,0 +1,150 @@
+.dt-message,
+.dt-composer {
+  font-family: var(--font-primary, "gg sans", "Noto Sans", sans-serif);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* Link discreto em cada mensagem: aparece ao passar o mouse */
+.dt-translate-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #949ba4;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+}
+li[id^="chat-messages-"]:hover .dt-translate-link,
+.dt-translate-link:focus-visible {
+  opacity: 1;
+}
+.dt-translate-link:hover {
+  color: #5865f2;
+  text-decoration: underline;
+}
+@media (hover: none) {
+  .dt-translate-link {
+    opacity: 1;
+  }
+}
+
+.dt-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 4px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #5865f2;
+  border-radius: 4px;
+  background: #2b2d31;
+  color: #dbdee1;
+}
+.dt-emotion {
+  flex-basis: 100%;
+  color: #949ba4;
+  font-size: 11px;
+  font-weight: 600;
+}
+.dt-result-text {
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dt-small {
+  flex: none;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #949ba4;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dt-small:hover {
+  color: #fff;
+}
+
+/* Barra acima da caixa de digitação */
+.dt-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: #dbdee1;
+}
+.dt-bar,
+.dt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dt-bar {
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #2b2d31;
+}
+.dt-select,
+.dt-tone,
+.dt-btn {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #313338;
+  color: #dbdee1;
+  font: inherit;
+  cursor: pointer;
+}
+.dt-tone:hover,
+.dt-btn:hover {
+  background: #404249;
+}
+.dt-tone.dt-active {
+  border-color: #5865f2;
+  color: #fff;
+}
+.dt-btn.dt-primary {
+  background: #5865f2;
+  color: #fff;
+}
+.dt-btn.dt-primary:hover {
+  background: #4752c4;
+}
+.dt-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.dt-auto {
+  margin-left: auto;
+}
+.dt-preview {
+  padding: 8px 10px;
+  border: 1px solid #5865f2;
+  border-radius: 8px;
+  background: #2b2d31;
+}
+.dt-preview[hidden] {
+  display: none;
+}
+.dt-preview-text {
+  max-height: 160px;
+  overflow-y: auto;
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dt-actions {
+  margin-top: 8px;
+}
+.dt-status {
+  color: #f0b232;
+}
+.dt-error,
+.dt-error .dt-result-text {
+  color: #fa777c;
+}

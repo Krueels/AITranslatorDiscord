@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Discord Chat Translator (Claude)",
+  "version": "2.0.0",
+  "description": "Traduz mensagens do Discord Web em estilo de chat usando o Claude Code CLI local.",
+  "permissions": [
+    "storage",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://discord.com/*",
+        "https://ptb.discord.com/*",
+        "https://canary.discord.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3SqAUf5IHlzXEnMx5VXe3qpZzoq+0Zs/IwBUXK1cKMhJFvwUiCjLl5vj+kYgyi2tDEwrDFcX921tuQZws3/QewS7TOprWqPCw51helIWdPY5Zy5kA1rx0TnvZJVQcPDRSeoRDPPKWLdzFZL+9b+CLkg1QrX/uALqQb+SC58LmYV34zSl3SjNMJ0eHaFirPgs8q6Ne9EG3uQi5seUS/CQDAaODg9JvLwEDG0DiiV9jYyuM0RS/ACfRpxMR7pv6mVdu0qFbna8aZuH0ELbe4RKiPulIvjs6fXtuwc9D1xGWLa5R4NZcttneaqLxYdFoxr16fNINEH71P7cpPuM0rjQWQIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    },
+    "default_title": "Instalação e ajuda / Setup and help"
+  }
+}

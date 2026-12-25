@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Discord Chat Translator</title>
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <div id="plan" class="overlay" hidden>
+    <div class="modal" role="alertdialog" aria-labelledby="planTitle">
+      <h2 id="planTitle" data-t="planTitle"></h2>
+      <p data-t="planQuestion"></p>
+      <button class="primary" id="yes" data-t="yes"></button>
+      <button id="no" data-t="no"></button>
+    </div>
+  </div>
+
+  <main id="setup" hidden>
+    <header><img src="icons/128.png" width="64" height="64" alt=""><h1 data-t="title"></h1></header>
+    <ol>
+      <li><h3 data-t="s1"></h3><p data-t="s1text"></p>
+        <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noreferrer" data-t="s1link"></a></li>
+      <li><h3 data-t="s2"></h3><p data-t="s2text"></p>
+        <a class="button primary" id="download" download data-t="download"></a>
+        <a id="other" download hidden></a>
+        <p id="run"></p><pre id="command" hidden></pre></li>
+      <li><h3 data-t="s3"></h3><button id="check" data-t="check"></button><p id="status" aria-live="polite"></p></li>
+      <li><h3 data-t="s4"></h3><p data-t="s4text"></p></li>
+    </ol>
+    <section>
+      <h2 data-t="important"></h2>
+      <ul id="facts"></ul>
+    </section>
+    <button id="showRemove" data-t="removeTitle"></button>
+  </main>
+
+  <main id="remove" hidden>
+    <h1 data-t="removeTitle"></h1>
+    <p data-t="removeText"></p>
+    <button class="danger" id="uninstall" data-t="uninstall"></button>
+    <button id="back" data-t="back"></button>
+    <p id="removeStatus" aria-live="polite"></p>
+    <h3 data-t="manual"></h3>
+    <ol id="manual"></ol>
+  </main>
+
+  <script src="welcome.js"></script>
+</body>
+</html>
